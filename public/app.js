@@ -949,6 +949,7 @@ createApp({
         notice: null,
         clearing: false,
         command: '1',
+        commandValue: '',
         sending: false,
         messages: [],
         senderNames: {},
@@ -1099,14 +1100,22 @@ createApp({
       this.watch.error = null;
       this.watch.notice = null;
       try {
+        const body = {
+          table: this.watch.table,
+          value_group_id: this.watch.value_group_id,
+          id: this.watch.id,
+          command: this.watch.command,
+        };
+        if (this.watch.command === '9') {
+          try {
+            body.value = JSON.parse(this.watch.commandValue);
+          } catch {
+            body.value = this.watch.commandValue;
+          }
+        }
         await api('/api/watch/send-command', {
           method: 'POST',
-          body: {
-            table: this.watch.table,
-            value_group_id: this.watch.value_group_id,
-            id: this.watch.id,
-            command: this.watch.command,
-          },
+          body,
         });
         const commandName = ACTOR_COMMANDS[this.watch.command];
         this.watch.notice = `${commandName} sent.`;

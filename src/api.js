@@ -1061,7 +1061,8 @@ function createApiRouter({ pool, schemaCache, mqttConfig = {}, generalConfig = {
   }));
 
   router.post('/watch/send-command', asyncHandler(async (req, res) => {
-    const { table, value_group_id: valueGroupId, id, command } = req.body || {};
+    const requestBody = req.body || {};
+    const { table, value_group_id: valueGroupId, id, command } = requestBody;
     if (table !== 'dm_actors') {
       throw httpError(400, 'Actor commands can only be sent to dm_actors topics.');
     }
@@ -1073,12 +1074,17 @@ function createApiRouter({ pool, schemaCache, mqttConfig = {}, generalConfig = {
     if (!Number.isInteger(commandId) || !allowedCommands.has(commandId)) {
       throw httpError(400, 'Unknown actor command.');
     }
+    if (commandId === 9 && !Object.prototype.hasOwnProperty.call(requestBody, 'value')) {
+      throw httpError(400, 'A value is required for ACTOR_SET_VALUE.');
+    }
     if (!mqttConfig.host) {
       throw httpError(503, 'MQTT is not configured. Set mqtt.host in config.json.');
     }
 
     const topic = `osh/ac/${valueGroupId}/${id}`;
-    const payload = JSON.stringify({ c: commandId, s: 'osh-webeditor', t: Date.now() });
+    const payloadData = { c: commandId, s: 'osh-webeditor', t: Date.now() };
+    if (commandId === 9) payloadData.v = requestBody.value;
+    const payload = JSON.stringify(payloadData);
     const args = ['-h', String(mqttConfig.host), '-p', String(mqttConfig.port), '-t', topic, '-q', '0', '-m', payload];
     if (mqttConfig.username) args.push('-u', String(mqttConfig.username));
     if (mqttConfig.password) args.push('-P', String(mqttConfig.password));

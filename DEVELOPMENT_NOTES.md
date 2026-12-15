@@ -34,8 +34,8 @@ does not depend on a CDN or a frontend build step.
 - `audio-setup.js` — audio playback actors and audio value references.
 - `mqtt-inspector.js` — standalone MQTT Inspector page placed after Audio Setup in
   the main navigation; calculates rolling per-topic rates and distinct payload
-  senders for `osh/#` using one-second buckets to keep UI updates bounded under
-  high message rates.
+  senders resolved through `dm_known_devices` for `osh/#`, using one-second
+  buckets to keep UI updates bounded under high message rates.
 - `status.js` — device status and warning log streams.
 
 Feature methods use Vue's Options API `this` context and are merged into one Vue

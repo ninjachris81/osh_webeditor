@@ -207,9 +207,15 @@ createApp({
       return Object.entries(this.mqttInspector.topics)
         .map(([topic, buckets]) => {
           const recentBuckets = buckets.filter((bucket) => bucket.timestamp >= cutoff);
+          const senders = [...new Set(recentBuckets.flatMap((bucket) => bucket.senders))]
+            .map((senderId) => {
+              const name = this.mqttInspector.senderNames[senderId];
+              return name ? `${name} (${senderId})` : senderId;
+            })
+            .sort();
           return {
             topic,
-            senders: [...new Set(recentBuckets.flatMap((bucket) => bucket.senders))].sort(),
+            senders,
             messagesPerMinute: recentBuckets.reduce((total, bucket) => total + bucket.count, 0),
           };
         })

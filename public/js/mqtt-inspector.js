@@ -1,3 +1,5 @@
+import { api } from './api.js';
+
 const { markRaw } = Vue;
 
 const WINDOW_MS = 60000;
@@ -22,6 +24,8 @@ export const methods = {
     this.mqttInspector = {
       topics: {},
       search,
+      senderNames: Object.create(null),
+      senderLookups: Object.create(null),
       connection: 'connecting',
       connectionText: 'Connecting',
       error: null,
@@ -72,7 +76,9 @@ export const methods = {
         const pending = pendingTopics[topic] || { count: 0, senders: new Set() };
         pending.count += 1;
         if (sender !== null && sender !== undefined && String(sender) !== '') {
-          pending.senders.add(String(sender));
+          const senderId = String(sender);
+          pending.senders.add(senderId);
+          this.resolveMqttInspectorSender(senderId);
         }
         pendingTopics[topic] = pending;
       } catch (err) {
@@ -91,6 +97,21 @@ export const methods = {
         this.mqttInspector.connectionText = 'Reconnecting to MQTT';
       }
     });
+  },
+
+  async resolveMqttInspectorSender(senderId) {
+    const inspector = this.mqttInspector;
+    if (Object.prototype.hasOwnProperty.call(inspector.senderLookups, senderId)) return;
+    inspector.senderLookups[senderId] = true;
+    try {
+      const params = new URLSearchParams({ id: senderId });
+      const { name } = await api(`/api/watch/sender-name?${params}`);
+      if (this.mqttInspector === inspector) inspector.senderNames[senderId] = name || '';
+    } catch (err) {
+      if (this.mqttInspector === inspector) {
+        inspector.error = `Failed to resolve MQTT sender ${senderId}: ${err.message}`;
+      }
+    }
   },
 
   closeMqttInspector() {

@@ -67,6 +67,7 @@ createApp({
       },
       mqttInspector: {
         topics: {},
+        search: '',
         connection: 'connecting',
         connectionText: 'Connecting',
         error: null,
@@ -204,16 +205,26 @@ createApp({
     mqttInspectorTopicRates() {
       const cutoff = this.mqttInspector.now - 60000;
       return Object.entries(this.mqttInspector.topics)
-        .map(([topic, buckets]) => ({
-          topic,
-          messagesPerMinute: buckets.reduce((total, bucket) => (
-            bucket.timestamp >= cutoff ? total + bucket.count : total
-          ), 0),
-        }))
+        .map(([topic, buckets]) => {
+          const recentBuckets = buckets.filter((bucket) => bucket.timestamp >= cutoff);
+          return {
+            topic,
+            senders: [...new Set(recentBuckets.flatMap((bucket) => bucket.senders))].sort(),
+            messagesPerMinute: recentBuckets.reduce((total, bucket) => total + bucket.count, 0),
+          };
+        })
         .filter((entry) => entry.messagesPerMinute > 0)
         .sort((a, b) => (
           b.messagesPerMinute - a.messagesPerMinute || a.topic.localeCompare(b.topic)
         ));
+    },
+    mqttInspectorFilteredTopicRates() {
+      const query = this.mqttInspector.search.trim().toLocaleLowerCase();
+      if (!query) return this.mqttInspectorTopicRates;
+      return this.mqttInspectorTopicRates.filter((entry) => (
+        entry.topic.toLocaleLowerCase().includes(query) ||
+        entry.senders.some((sender) => sender.toLocaleLowerCase().includes(query))
+      ));
     },
   },
 

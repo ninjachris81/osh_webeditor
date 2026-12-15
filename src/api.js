@@ -831,7 +831,19 @@ function createApiRouter({ pool, schemaCache, mqttConfig = {}, generalConfig = {
         const separator = line.indexOf(' ');
         const topic = separator < 0 ? line : line.slice(0, separator);
         if (topic !== 'osh' && !topic.startsWith('osh/')) continue;
-        send('topic', { topic });
+        let sender = null;
+        if (separator >= 0) {
+          try {
+            const payload = JSON.parse(line.slice(separator + 1));
+            const value = payload?.s;
+            if (value !== null && value !== undefined && value !== '') {
+              sender = typeof value === 'string' ? value : JSON.stringify(value);
+            }
+          } catch {
+            sender = null;
+          }
+        }
+        send('topic', { topic, sender });
       }
     });
     client.stderr.setEncoding('utf8');

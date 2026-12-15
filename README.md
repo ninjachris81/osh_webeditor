@@ -55,7 +55,8 @@ deletes its subtype rows (they hold foreign keys to the base row).
   as well as create new playback actors
 - The standalone MQTT Inspector page, placed immediately after Audio Setup in the main navigation,
   subscribes to `osh/#` and ranks active topics by messages received per rolling 60-second window;
-  retained messages are excluded from the rate
+  it shows senders from payload `s`, supports filtering by topic or sender, and excludes retained
+  messages from the rate
 - Every successful database edit increments `dm_version.version` in the same transaction
 - Type-aware editor: boolean dropdowns, numeric inputs, NULL checkboxes,
   database default values honoured on insert

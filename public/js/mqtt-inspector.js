@@ -16,10 +16,12 @@ export const methods = {
   },
 
   startMqttInspector() {
+    const search = this.mqttInspector.search;
     this.closeMqttInspector();
     pendingTopics = Object.create(null);
     this.mqttInspector = {
       topics: {},
+      search,
       connection: 'connecting',
       connectionText: 'Connecting',
       error: null,
@@ -37,8 +39,14 @@ export const methods = {
       for (const topic of topics) {
         const buckets = (this.mqttInspector.topics[topic] || [])
           .filter((bucket) => bucket.timestamp >= cutoff);
-        const pendingCount = pendingTopics[topic] || 0;
-        if (pendingCount) buckets.push({ timestamp: now, count: pendingCount });
+        const pending = pendingTopics[topic];
+        if (pending) {
+          buckets.push({
+            timestamp: now,
+            count: pending.count,
+            senders: [...pending.senders],
+          });
+        }
         if (buckets.length) activeTopics[topic] = buckets;
       }
       pendingTopics = Object.create(null);
@@ -57,11 +65,16 @@ export const methods = {
     });
     source.addEventListener('topic', (event) => {
       try {
-        const { topic } = JSON.parse(event.data);
+        const { topic, sender } = JSON.parse(event.data);
         if (typeof topic !== 'string' || (topic !== 'osh' && !topic.startsWith('osh/'))) {
           throw new Error('Received an invalid topic from the MQTT stream.');
         }
-        pendingTopics[topic] = (pendingTopics[topic] || 0) + 1;
+        const pending = pendingTopics[topic] || { count: 0, senders: new Set() };
+        pending.count += 1;
+        if (sender !== null && sender !== undefined && String(sender) !== '') {
+          pending.senders.add(String(sender));
+        }
+        pendingTopics[topic] = pending;
       } catch (err) {
         this.mqttInspector.error = `Invalid MQTT inspector event: ${err.message}`;
       }

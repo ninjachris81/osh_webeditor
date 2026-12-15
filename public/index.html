@@ -442,24 +442,36 @@
         </header>
         <div class="mqtt-inspector">
           <div v-if="mqttInspector.error" class="error-banner">{{ mqttInspector.error }}</div>
-          <p class="muted">Message rates count live messages received during the last 60 seconds. Retained messages are excluded.</p>
-          <div class="muted mqtt-inspector-count">
-            {{ mqttInspectorTopicRates.length }} active topic{{ mqttInspectorTopicRates.length === 1 ? '' : 's' }}
+          <p class="muted">Message rates and senders reflect live messages received during the last 60 seconds. Retained messages are excluded.</p>
+          <div class="mqtt-inspector-controls">
+            <input
+              v-model="mqttInspector.search"
+              type="search"
+              placeholder="Filter by topic or sender..."
+              aria-label="Filter MQTT topics by topic or sender"
+            />
+            <span class="muted">
+              Showing {{ mqttInspectorFilteredTopicRates.length }} of {{ mqttInspectorTopicRates.length }} topics
+            </span>
           </div>
           <div class="grid-wrap">
             <table class="grid mqtt-inspector-grid">
               <thead>
                 <tr>
                   <th>Topic</th>
+                  <th>Sender(s)</th>
                   <th>Messages / minute</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-if="mqttInspectorTopicRates.length === 0">
-                  <td colspan="2" class="muted center">Waiting for MQTT messages&hellip;</td>
+                <tr v-if="mqttInspectorFilteredTopicRates.length === 0">
+                  <td colspan="3" class="muted center">
+                    {{ mqttInspector.search.trim() ? 'No topics match the filter' : 'Waiting for MQTT messages…' }}
+                  </td>
                 </tr>
-                <tr v-for="entry in mqttInspectorTopicRates" :key="entry.topic">
+                <tr v-for="entry in mqttInspectorFilteredTopicRates" :key="entry.topic">
                   <td><code>{{ entry.topic }}</code></td>
+                  <td><code>{{ entry.senders.length ? entry.senders.join(', ') : '—' }}</code></td>
                   <td>{{ entry.messagesPerMinute }}</td>
                 </tr>
               </tbody>

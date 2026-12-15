@@ -1041,12 +1041,19 @@ select:focus {
   padding: 16px 0;
 }
 
-.mqtt-inspector-count {
+.mqtt-inspector-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-bottom: 8px;
 }
 
+.mqtt-inspector-controls input {
+  width: min(100%, 360px);
+}
+
 .mqtt-inspector-grid {
-  min-width: 480px;
+  min-width: 620px;
 }
 
 .mqtt-inspector-grid code {

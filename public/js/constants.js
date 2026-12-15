@@ -1,0 +1,99 @@
+export const ACTOR_COMMANDS = {
+  1: 'ACTOR_ON', 2: 'ACTOR_OFF', 3: 'ACTOR_UP', 4: 'ACTOR_DOWN',
+  5: 'ACTOR_START', 6: 'ACTOR_STOP', 7: 'ACTOR_PAUSE', 8: 'ACTOR_TOGGLE',
+  9: 'ACTOR_SET_VALUE', 10: 'ACTOR_TRIGGER_SCRIPT', 20: 'ACTOR_NEXT',
+  21: 'ACTOR_PREVIOUS', 40: 'ACTOR_SHUTTER_HALF_CLOSE',
+  41: 'ACTOR_SHUTTER_HALF_OPEN', 42: 'ACTOR_SHUTTER_FULL_OPEN',
+  43: 'ACTOR_SHUTTER_TURN_OPEN', 44: 'ACTOR_SHUTTER_TURN_CLOSE',
+  46: 'ACTOR_SHUTTER_MANUAL_UP', 47: 'ACTOR_SHUTTER_MANUAL_DOWN',
+};
+
+export const VALUE_TYPES = {
+  1: 'VALUE_TYPE_BRIGHTNESS',
+  2: 'VALUE_TYPE_TEMP',
+  3: 'VALUE_TYPE_HUMIDITY',
+  4: 'VALUE_TYPE_MOTION',
+  5: 'VALUE_TYPE_WATER_FLOW',
+  6: 'VALUE_TYPE_WATER_LEVEL',
+  7: 'VALUE_TYPE_TIMESTAMP',
+  8: 'VALUE_TYPE_ENERGY_CONS',
+  9: 'VALUE_TYPE_ENERGY_CONS_TIME',
+  10: 'VALUE_TYPE_SWITCH',
+
+  30: 'VALUE_TYPE_SHUTTER_CLOSE_STATE',
+  31: 'VALUE_TYPE_SHUTTER_TILT_STATE',
+  32: 'VALUE_TYPE_SHUTTER_MODE',
+  33: 'VALUE_TYPE_SHUTTER_TILT_MODE',
+  34: 'VALUE_TYPE_SHUTTER_DOWN_TIME',
+  35: 'VALUE_TYPE_SHUTTER_UP_TIME',
+
+  40: 'VALUE_TYPE_MOTION_RADAR',
+  41: 'VALUE_TYPE_MOTION_PIR',
+  42: 'VALUE_TYPE_REED_CONTACT',
+
+  50: 'VALUE_TYPE_RELAY_LIGHT',
+  51: 'VALUE_TYPE_RELAY_SHUTTER',
+  52: 'VALUE_TYPE_RELAY_TEMP_VALVE',
+  53: 'VALUE_TYPE_RELAY_DOOR_OPEN',
+  59: 'VALUE_TYPE_RELAY_GENERIC',
+
+  60: 'VALUE_TYPE_AUDIO',
+  61: 'VALUE_TYPE_AUDIO_VOLUME',
+  62: 'VALUE_TYPE_ALARM_SOUND',
+  63: 'VALUE_TYPE_SOUND_URL',
+  64: 'VALUE_TYPE_SOUND_CURRENT_TITLE',
+
+  70: 'VALUE_TYPE_DOOR',
+
+  80: 'VALUE_TYPE_HEAT_PUMP_DATA',
+
+  90: 'VALUE_TYPE_VIRTUAL_ACTOR',
+  91: 'VALUE_TYPE_TIMER',
+
+  100: 'VALUE_TYPE_STATIC_TEMP',
+};
+
+export const NATIVE_FUNCTION_TYPES = [
+  { value: 0, label: 'NFT_INVALID' },
+  { value: 100, label: 'NFT_INIT_SWITCH_LOGIC' },
+  { value: 101, label: 'NFT_INIT_SWITCH_LOGIC2' },
+  { value: 102, label: 'NFT_APPLY_SWITCH_TIMEOUT_LOGIC' },
+  { value: 105, label: 'NFT_INIT_SWITCH_PRESENCE_LOGIC' },
+  { value: 106, label: 'NFT_APPLY_SWITCH_PRESENCE_LOGIC' },
+  { value: 110, label: 'NFT_INIT_PRESENCE_LOGIC' },
+  { value: 111, label: 'NFT_APPLY_PRESENCE_LOGIC' },
+  { value: 120, label: 'NFT_APPLY_SHUTTER_LOGIC' },
+  { value: 1120, label: 'NFT_APPLY_SHUTTER_LOGIC_ADV' },
+  { value: 130, label: 'NFT_INIT_DOOR_RING_LOGIC' },
+  { value: 131, label: 'NFT_APPLY_DOOR_RING_TIMEOUT_LOGIC' },
+  { value: 140, label: 'NFT_INIT_PLAY_SOUND_ON_VALUE' },
+  { value: 141, label: 'NFT_INIT_PLAY_SOUND_ON_VALUE_2' },
+  { value: 142, label: 'NFT_INIT_PLAY_SOUND_ON_CMD' },
+  { value: 10, label: 'NFT_INIT_CONNECT_VALUES' },
+  { value: 11, label: 'NFT_INIT_TRIGGER_CMD_ON_VALUE' },
+  { value: 12, label: 'NFT_INIT_FOLLOW_ACTOR' },
+  { value: 13, label: 'NFT_START_TIMER' },
+  { value: 14, label: 'NFT_STOP_TIMER' },
+  { value: 15, label: 'NFT_INIT_MAP_CMD' },
+  { value: 16, label: 'NFT_INIT_TURN_ON_WHILE_TIMER_ACTIVE' },
+];
+
+export const PROCESSOR_TASK_TRIGGER_TYPES = [
+  { value: 0, label: 'PTTT_INTERVAL' },
+  { value: 1, label: 'PTTT_ONLY_ONCE' },
+  { value: 2, label: 'PTTT_TRIGGER' },
+];
+
+export const PROCESSOR_TASK_TYPES = [
+  { value: 0, label: 'PTT_JS' },
+  { value: 1, label: 'PTT_NATIVE' },
+];
+
+export const NUMERIC_TYPES = [
+  'smallint', 'integer', 'bigint', 'numeric', 'decimal',
+  'real', 'double precision', 'serial', 'bigserial',
+];
+
+export const PROCESSOR_TASK_PARAMETER_COLUMNS = new Set(
+  Array.from({ length: 17 }, (_, index) => `param_${index}`)
+);

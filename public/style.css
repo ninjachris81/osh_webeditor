@@ -1041,6 +1041,18 @@ select:focus {
   padding: 16px 0;
 }
 
+.mqtt-inspector-count {
+  margin-bottom: 8px;
+}
+
+.mqtt-inspector-grid {
+  min-width: 480px;
+}
+
+.mqtt-inspector-grid code {
+  overflow-wrap: anywhere;
+}
+
 .mindmap-scroll {
   min-height: 0;
   overflow: auto;

@@ -44,6 +44,7 @@
         <li><a href="#" :class="{ active: currentView === 'object-overview' }" :aria-current="currentView === 'object-overview' ? 'page' : null" @click.prevent="showObjectOverview">Object Overview</a></li>
         <li><a href="#" :class="{ active: currentView === 'warning-log' }" :aria-current="currentView === 'warning-log' ? 'page' : null" @click.prevent="showWarningLog">Warning Log</a></li>
         <li><a href="#" :class="{ active: currentView === 'audio-setup' }" :aria-current="currentView === 'audio-setup' ? 'page' : null" @click.prevent="showAudioSetup">Audio Setup</a></li>
+        <li><a href="#" :class="{ active: currentView === 'mqtt-inspector' }" :aria-current="currentView === 'mqtt-inspector' ? 'page' : null" @click.prevent="showMqttInspector">MQTT Inspector</a></li>
       </ul>
 
       <div class="nav-section">Main tables</div>
@@ -397,11 +398,6 @@
           <button class="primary" @click="openAudioActorCreate" :disabled="audioSetup.creating">+ Create Playback Actor</button>
           <button @click="loadAudioPlaybackActors" :disabled="audioSetup.loading">Refresh</button>
         </header>
-        <div class="tab-bar" role="tablist">
-          <button class="tab-button" :class="{ active: audioSetup.activeTab === 'playback-actors' }"
-                  role="tab" :aria-selected="audioSetup.activeTab === 'playback-actors'"
-                  @click="audioSetup.activeTab = 'playback-actors'">Playback Actors</button>
-        </div>
         <div v-if="audioSetup.error" class="error-banner">{{ audioSetup.error }}</div>
         <div v-if="audioSetup.loading" class="muted audio-setup-message">Loading playback actors&hellip;</div>
         <div v-else class="grid-wrap">
@@ -434,6 +430,41 @@
               </tr>
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <section v-else-if="currentView === 'mqtt-inspector'" class="mqtt-inspector-view">
+        <header class="toolbar">
+          <h1>MQTT Inspector</h1>
+          <span class="spacer"></span>
+          <span class="watch-status" :class="'status-' + mqttInspector.connection">{{ mqttInspector.connectionText }}</span>
+          <button @click="startMqttInspector">Reconnect</button>
+        </header>
+        <div class="mqtt-inspector">
+          <div v-if="mqttInspector.error" class="error-banner">{{ mqttInspector.error }}</div>
+          <p class="muted">Message rates count live messages received during the last 60 seconds. Retained messages are excluded.</p>
+          <div class="muted mqtt-inspector-count">
+            {{ mqttInspectorTopicRates.length }} active topic{{ mqttInspectorTopicRates.length === 1 ? '' : 's' }}
+          </div>
+          <div class="grid-wrap">
+            <table class="grid mqtt-inspector-grid">
+              <thead>
+                <tr>
+                  <th>Topic</th>
+                  <th>Messages / minute</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-if="mqttInspectorTopicRates.length === 0">
+                  <td colspan="2" class="muted center">Waiting for MQTT messages&hellip;</td>
+                </tr>
+                <tr v-for="entry in mqttInspectorTopicRates" :key="entry.topic">
+                  <td><code>{{ entry.topic }}</code></td>
+                  <td>{{ entry.messagesPerMinute }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -860,6 +891,6 @@
   </div>
 
   <script src="/vendor/vue.js"></script>
-  <script src="/app.js"></script>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>

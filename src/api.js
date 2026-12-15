@@ -127,6 +127,17 @@ function coerceValue(column, value) {
   return value;
 }
 
+function valuesEqual(left, right) {
+  if (left === right) return true;
+  if (left === null || left === undefined || right === null || right === undefined) {
+    return left === right;
+  }
+  if (typeof left === 'object' && typeof right === 'object') {
+    return JSON.stringify(left) === JSON.stringify(right);
+  }
+  return String(left) === String(right);
+}
+
 function createApiRouter({ pool, schemaCache, mqttConfig = {}, generalConfig = {} }) {
   const router = express.Router();
 
@@ -736,6 +747,91 @@ function createApiRouter({ pool, schemaCache, mqttConfig = {}, generalConfig = {
         } catch (err) {
           send('warning-error', { topic, message: `Invalid warning JSON: ${err.message}` });
         }
+      }
+    });
+    client.stderr.setEncoding('utf8');
+    let diagnostics = '';
+    client.stderr.on('data', (chunk) => {
+      diagnostics = (diagnostics + chunk).slice(-512);
+      if (/connection lost|sending CONNECT/i.test(chunk)) send('status', { state: 'connecting' });
+      const connack = diagnostics.match(/received CONNACK \((\d+)\)/i);
+      if (!connack) return;
+      diagnostics = '';
+      if (Number(connack[1]) === 0) {
+        send('status', { state: 'connected' });
+      } else {
+        hadError = true;
+        send('error', { message: `MQTT broker rejected the connection (CONNACK ${connack[1]}).` });
+        client.kill('SIGTERM');
+      }
+    });
+    client.on('error', (err) => {
+      if (!closed) {
+        hadError = true;
+        send('error', { message: `Unable to start mosquitto_sub: ${err.message}` });
+      }
+    });
+    client.on('close', (code) => {
+      if (!closed && !hadError) {
+        hadError = true;
+        send('error', { message: `MQTT subscription stopped (exit code ${code}).` });
+      }
+    });
+
+    const heartbeat = setInterval(() => {
+      if (!res.destroyed) res.write(': keep-alive\n\n');
+    }, 25000);
+    res.on('close', () => {
+      closed = true;
+      clearInterval(heartbeat);
+      client.kill('SIGTERM');
+    });
+  }));
+
+  router.get('/mqtt-inspector/events', asyncHandler(async (req, res) => {
+    res.status(200);
+    res.set({
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+    res.flushHeaders();
+    const send = (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+    send('status', { state: 'connecting' });
+
+    if (!mqttConfig.host) {
+      send('error', { message: 'MQTT is not configured. Set mqtt.host in config.json.' });
+      res.end();
+      return;
+    }
+
+    const args = [
+      '-h', String(mqttConfig.host),
+      '-p', String(mqttConfig.port),
+      '-t', 'osh/#',
+      '-q', '0',
+      '-R',
+      '-v',
+      '-d',
+    ];
+    if (mqttConfig.username) args.push('-u', String(mqttConfig.username));
+    if (mqttConfig.password) args.push('-P', String(mqttConfig.password));
+
+    let closed = false;
+    let hadError = false;
+    const client = spawn('mosquitto_sub', args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    let output = '';
+    client.stdout.setEncoding('utf8');
+    client.stdout.on('data', (chunk) => {
+      output += chunk;
+      const lines = output.split(/\r?\n/);
+      output = lines.pop();
+      for (const line of lines) {
+        const separator = line.indexOf(' ');
+        const topic = separator < 0 ? line : line.slice(0, separator);
+        if (topic !== 'osh' && !topic.startsWith('osh/')) continue;
+        send('topic', { topic });
       }
     });
     client.stderr.setEncoding('utf8');
@@ -1450,6 +1546,39 @@ function createApiRouter({ pool, schemaCache, mqttConfig = {}, generalConfig = {
 
     const subtypeValues = splitSubtypeValues(meta, values);
     const pkWhere = buildPkWhere(primaryKey, columns, pk);
+    const editableColumns = new Map(
+      meta.columns.concat(meta.joinedColumns).map((column) => [column.name, column])
+    );
+    const currentRowWhere = primaryKey
+      .map((column, index) => `base.${quoteIdent(column)} = $${index + 1}`)
+      .join(' AND ');
+
+    async function hasVersionedChanges(client) {
+      const currentResult = await client.query(
+        `SELECT ${meta.columns.concat(meta.joinedColumns).map((column) => column.selectExpr).join(', ')}
+           FROM ${buildFromClause(meta)}
+          WHERE ${currentRowWhere}`,
+        pkWhere.vals
+      );
+      if (currentResult.rowCount === 0) {
+        throw httpError(404, 'Row not found (it may have been deleted or the primary key changed).');
+      }
+      const currentRow = currentResult.rows[0];
+      return Object.entries(values || {}).some(([name, value]) => {
+        const column = editableColumns.get(name);
+        if (
+          !column ||
+          (primaryKey.includes(name) && !column.editablePk) ||
+          (column.sourceName || column.name) === 'comment'
+        ) {
+          return false;
+        }
+        return !valuesEqual(
+          coerceValue(column, currentRow[name]),
+          coerceValue(column, value)
+        );
+      });
+    }
 
     // New composite key after applying editablePk values (keySource for subtype writes).
     const newKey = {};
@@ -1468,6 +1597,7 @@ function createApiRouter({ pool, schemaCache, mqttConfig = {}, generalConfig = {
       // Shift the $n placeholders of the PK clause behind the SET values.
       const pkClause = shiftPlaceholders(pkWhere.where, vals.length);
       const row = await withVersionedTransaction(async (client) => {
+        const versionedChanges = await hasVersionedChanges(client);
         const result = await client.query(
           `UPDATE ${quoteIdent(table)} SET ${set.join(', ')} WHERE ${pkClause} RETURNING *`,
           vals.concat(pkWhere.vals)
@@ -1475,7 +1605,7 @@ function createApiRouter({ pool, schemaCache, mqttConfig = {}, generalConfig = {
         if (result.rowCount === 0) {
           throw httpError(404, 'Row not found (it may have been deleted or the primary key changed).');
         }
-        return { value: result.rows[0], changed: true };
+        return { value: result.rows[0], changed: versionedChanges };
       });
       res.json({ row });
       return;
@@ -1483,6 +1613,8 @@ function createApiRouter({ pool, schemaCache, mqttConfig = {}, generalConfig = {
 
     // Combined view: update base row + subtype rows in one transaction.
     const row = await withVersionedTransaction(async (client) => {
+      const versionedChanges = await hasVersionedChanges(client);
+
       if (table === 'dm_actors') {
         const existing = await client.query(
           `SELECT * FROM ${quoteIdent(table)} WHERE ${pkWhere.where}`,
@@ -1558,7 +1690,7 @@ function createApiRouter({ pool, schemaCache, mqttConfig = {}, generalConfig = {
         const join = meta.joins.find((j) => j.table === joinTable);
         changed = await writeSubtypeRow(client, meta, join, newKey, subVals, row.class_type, true) || changed;
       }
-      return { value: row, changed };
+      return { value: row, changed: changed && versionedChanges };
     }).catch((err) => {
       if (err.code === '23505') {
         throw httpError(409, `A row with this key already exists: ${err.detail || err.message}`);

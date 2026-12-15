@@ -53,6 +53,9 @@ deletes its subtype rows (they hold foreign keys to the base row).
   `value_group_id.id`; it can create referenced `dm_values` rows using the corresponding audio
   value types (61, 63, or 64), `value_timeout = 0`, `always_emit = NULL`, and `persist = true`,
   as well as create new playback actors
+- The standalone MQTT Inspector page, placed immediately after Audio Setup in the main navigation,
+  subscribes to `osh/#` and ranks active topics by messages received per rolling 60-second window;
+  retained messages are excluded from the rate
 - Every successful database edit increments `dm_version.version` in the same transaction
 - Type-aware editor: boolean dropdowns, numeric inputs, NULL checkboxes,
   database default values honoured on insert
@@ -172,6 +175,7 @@ Environment overrides for the installer:
 | `GET`    | `/api/tables/:table/lookup/:column` | Value/label options for a lookup column |
 | `GET`    | `/api/audio-setup/playback-actors` | Playback actors with matching audio subtype rows |
 | `GET`    | `/api/audio-setup/value-options` | Composite audio reference values by class type |
+| `GET`    | `/api/mqtt-inspector/events` | SSE topic events for `osh/#` subscriptions |
 | `POST`   | `/api/tables/:table/rows`         | Insert row — body: `{ "values": { col: val } }`    |
 | `PUT`    | `/api/tables/:table/rows`         | Update row — body: `{ "pk": {...}, "values": {...} }` |
 | `DELETE` | `/api/tables/:table/rows`         | Delete row — body: `{ "pk": {...} }`               |

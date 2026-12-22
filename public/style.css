@@ -18,8 +18,8 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #f4f5f7;
-  --bg-alt: #ffffff;
+  --bg: #ffffff;
+  --bg-alt: #f4f5f7;
   --panel: #e8ebf0;
   --border: #cbd0d8;
   --text: #25272c;

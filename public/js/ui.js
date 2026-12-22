@@ -4,6 +4,20 @@ const { nextTick } = Vue;
 let dialogReturnFocus = null;
 
 export const methods = {
+  toggleTheme() {
+    const mode = this.theme === 'dark' ? 'light' : 'dark';
+    this.theme = mode;
+    document.documentElement.dataset.theme = mode;
+    try {
+      window.localStorage.setItem('osh-theme', mode);
+    } catch (error) {
+      console.warn('Unable to save the theme:', error);
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.set('mode', mode);
+    window.history.replaceState({}, '', url);
+  },
+
   closeMobileNav() {
     const wasOpen = this.mobileNavOpen;
     this.mobileNavOpen = false;

@@ -5,6 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OSH Database Admin</title>
   <link rel="stylesheet" href="/style.css" />
+  <script>
+    (() => {
+      const requestedMode = new URLSearchParams(window.location.search).get('mode');
+      let savedMode = null;
+      try {
+        savedMode = window.localStorage.getItem('osh-theme');
+      } catch (error) {
+        console.warn('Unable to read the saved theme:', error);
+      }
+      const mode = requestedMode === 'dark' || requestedMode === 'light'
+        ? requestedMode
+        : savedMode === 'light' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = mode;
+      if (requestedMode === 'dark' || requestedMode === 'light') {
+        try {
+          window.localStorage.setItem('osh-theme', mode);
+        } catch (error) {
+          console.warn('Unable to save the theme:', error);
+        }
+      }
+    })();
+  </script>
 </head>
 <body>
   <div id="app" :class="{ 'snapin-view': snapinView }" @keydown.esc.window="closeMobileNav">
@@ -27,6 +49,14 @@
       <div class="brand">
         <span class="brand-title">OSH DB Admin</span>
         <span class="brand-sub">PostgreSQL table editor</span>
+        <button
+          type="button"
+          class="theme-toggle"
+          :aria-label="theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+          @click="toggleTheme"
+        >
+          {{ theme === 'dark' ? 'Light mode' : 'Dark mode' }}
+        </button>
       </div>
 
       <div class="sidebar-table-search">

@@ -30,6 +30,7 @@ createApp({
       currentTable: null,
       currentView: 'system-overview',
       snapinView: null,
+      theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
       systemOverview: { areas: [], loading: false, error: null, expandedAreas: {}, expandedRooms: {} },
       objectOverview: { groups: [], loading: false, error: null, expandedGroups: {}, searchTerm: '' },
       systemOverviewValueSource: null,

@@ -49,6 +49,10 @@ They initialize the corresponding overview without loading the table list and
 hide the navigation shell. The normal root route still loads the table list and
 starts with the System Overview.
 
+The frontend supports dark and light themes. `?mode=dark` and `?mode=light`
+override the saved theme, while the sidebar toggle updates both the saved theme
+and the current URL. The dark theme remains the default.
+
 ## Development constraints
 
 - Keep Vue and frontend assets locally served; do not introduce a CDN dependency.

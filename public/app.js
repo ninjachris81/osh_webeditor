@@ -29,6 +29,7 @@ createApp({
       navTableSearch: '',
       currentTable: null,
       currentView: 'system-overview',
+      snapinView: null,
       systemOverview: { areas: [], loading: false, error: null, expandedAreas: {}, expandedRooms: {} },
       objectOverview: { groups: [], loading: false, error: null, expandedGroups: {}, searchTerm: '' },
       systemOverviewValueSource: null,
@@ -98,7 +99,16 @@ createApp({
   },
 
   created() {
-    this.loadTables();
+    const route = window.location.pathname;
+    if (route === '/statusOverview') {
+      this.snapinView = 'status-overview';
+      this.showStatusOverview();
+    } else if (route === '/systemOverview') {
+      this.snapinView = 'system-overview';
+      this.showSystemOverview();
+    } else {
+      this.loadTables();
+    }
   },
 
   beforeUnmount() {

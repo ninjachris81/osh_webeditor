@@ -44,6 +44,11 @@ method names. The HTML template calls these methods directly by name. Live MQTT
 streams should be closed when navigating away from their page and in the Vue
 `beforeUnmount` lifecycle hook.
 
+The `/statusOverview` and `/systemOverview` URLs are direct snap-in routes.
+They initialize the corresponding overview without loading the table list and
+hide the navigation shell. The normal root route still loads the table list and
+starts with the System Overview.
+
 ## Development constraints
 
 - Keep Vue and frontend assets locally served; do not introduce a CDN dependency.

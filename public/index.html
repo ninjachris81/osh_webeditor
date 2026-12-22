@@ -7,8 +7,8 @@
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-  <div id="app" @keydown.esc.window="closeMobileNav">
-    <div class="mobile-topbar">
+  <div id="app" :class="{ 'snapin-view': snapinView }" @keydown.esc.window="closeMobileNav">
+    <div v-if="!snapinView" class="mobile-topbar">
       <button
         ref="mobileNavToggle"
         class="mobile-nav-toggle"
@@ -23,7 +23,7 @@
       <span class="mobile-brand">OSH DB Admin</span>
     </div>
 
-    <aside id="primary-navigation" class="sidebar" aria-label="Primary navigation" :class="{ 'sidebar-open': mobileNavOpen }">
+    <aside v-if="!snapinView" id="primary-navigation" class="sidebar" aria-label="Primary navigation" :class="{ 'sidebar-open': mobileNavOpen }">
       <div class="brand">
         <span class="brand-title">OSH DB Admin</span>
         <span class="brand-sub">PostgreSQL table editor</span>
@@ -70,7 +70,7 @@
       </div>
     </aside>
     <button
-      v-if="mobileNavOpen"
+      v-if="!snapinView && mobileNavOpen"
       class="sidebar-backdrop"
       type="button"
       tabindex="-1"

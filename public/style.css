@@ -32,6 +32,10 @@ body {
   min-height: 100vh;
 }
 
+#app.snapin-view .content {
+  min-height: 100vh;
+}
+
 /* ---------- Sidebar ---------- */
 
 .sidebar {

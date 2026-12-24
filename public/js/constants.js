@@ -76,6 +76,7 @@ export const NATIVE_FUNCTION_TYPES = [
   { value: 14, label: 'NFT_STOP_TIMER' },
   { value: 15, label: 'NFT_INIT_MAP_CMD' },
   { value: 16, label: 'NFT_INIT_TURN_ON_WHILE_TIMER_ACTIVE' },
+  { value: 17, label: 'NFT_INIT_FILTER_VALUE' },
 ];
 
 export const PROCESSOR_TASK_TRIGGER_TYPES = [
